@@ -64,3 +64,10 @@ Bina key ke rule-based Genie chalta hai. Asli LLM ke liye `.env` mein `LLM_API_K
 | Chat mein "Cannot reach the server" | Backend terminal chalu hai ya nahi dekhein |
 | Settings badli par asar nahi | `.env` badalne ke baad backend restart karein |
 | Setup dobara chalana | Safe hai, kuch delete nahi hota |
+
+
+## Naya (OpenAI + images)
+* **LLM (optional):** `.env` me `OPENAI_API_KEY=...` aur `OPENAI_MODEL=gpt-4o-mini` daaliye. Key khaali ho to rule-based Genie chalta hai. Key kabhi commit/share mat kijiye.
+* **Dish images:** `frontend/public/dishes/` me 47 AI-generated images hain; naya map banane ke liye `python scripts/build_dish_image_map.py`.
+* **Browser test:** `cd frontend && npm run build && npx vite preview --port 4173`, phir `python scripts/e2e_smoke.py`.
+* **Deploy:** repo GitHub par push karke Render Blueprint (`render.yaml`) aur Vercel (root `frontend/`, `VITE_API_URL`=Render URL) se connect kijiye.
