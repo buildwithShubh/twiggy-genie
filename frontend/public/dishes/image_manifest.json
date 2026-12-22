@@ -1,0 +1,190 @@
+[
+  {
+    "dish_name": "Mysore Masala Dosa",
+    "image": "mysore_masala_dosa.jpg"
+  },
+  {
+    "dish_name": "Chettinad Chicken",
+    "image": "chettinad_chicken.jpg"
+  },
+  {
+    "dish_name": "Rava Upma",
+    "image": "rava_upma.jpg"
+  },
+  {
+    "dish_name": "Idli Sambar",
+    "image": "idli_sambar.jpg"
+  },
+  {
+    "dish_name": "Medu Vada",
+    "image": "medu_vada.jpg"
+  },
+  {
+    "dish_name": "Masala Dosa",
+    "image": "masala_dosa.jpg"
+  },
+  {
+    "dish_name": "Lemon Rice",
+    "image": "lemon_rice.jpg"
+  },
+  {
+    "dish_name": "Veg Manchurian",
+    "image": "veg_manchurian.jpg"
+  },
+  {
+    "dish_name": "Kung Pao Chicken",
+    "image": "kung_pao_chicken.jpg"
+  },
+  {
+    "dish_name": "Chilli Paneer",
+    "image": "chilli_paneer.jpg"
+  },
+  {
+    "dish_name": "Schezwan Fried Rice",
+    "image": "schezwan_fried_rice.jpg"
+  },
+  {
+    "dish_name": "Egg Fried Rice",
+    "image": "egg_fried_rice.jpg"
+  },
+  {
+    "dish_name": "Veg Hakka Noodles",
+    "image": "veg_hakka_noodles.jpg"
+  },
+  {
+    "dish_name": "Paneer Biryani",
+    "image": "paneer_biryani.jpg"
+  },
+  {
+    "dish_name": "Egg Biryani",
+    "image": "egg_biryani.jpg"
+  },
+  {
+    "dish_name": "Veg Dum Biryani",
+    "image": "veg_dum_biryani.jpg"
+  },
+  {
+    "dish_name": "Mutton Biryani",
+    "image": "mutton_biryani.jpg"
+  },
+  {
+    "dish_name": "Hyderabadi Chicken Biryani",
+    "image": "hyderabadi_chicken_biryani.jpg"
+  },
+  {
+    "dish_name": "Pav Bhaji",
+    "image": "pav_bhaji.jpg"
+  },
+  {
+    "dish_name": "Vada Pav",
+    "image": "vada_pav.jpg"
+  },
+  {
+    "dish_name": "Pani Puri",
+    "image": "pani_puri.jpg"
+  },
+  {
+    "dish_name": "Dabeli",
+    "image": "dabeli.jpg"
+  },
+  {
+    "dish_name": "Bhel Puri",
+    "image": "bhel_puri.jpg"
+  },
+  {
+    "dish_name": "Chicken Kathi Roll",
+    "image": "chicken_kathi_roll.jpg"
+  },
+  {
+    "dish_name": "Sprouts Chaat",
+    "image": "sprouts_chaat.jpg"
+  },
+  {
+    "dish_name": "Paneer Tikka Salad",
+    "image": "paneer_tikka_salad.jpg"
+  },
+  {
+    "dish_name": "Millet Khichdi",
+    "image": "millet_khichdi.jpg"
+  },
+  {
+    "dish_name": "Grilled Chicken Bowl",
+    "image": "grilled_chicken_bowl.jpg"
+  },
+  {
+    "dish_name": "Quinoa Salad",
+    "image": "quinoa_salad.jpg"
+  },
+  {
+    "dish_name": "Rasmalai",
+    "image": "rasmalai.jpg"
+  },
+  {
+    "dish_name": "Fruit Custard",
+    "image": "fruit_custard.jpg"
+  },
+  {
+    "dish_name": "Peanut Chikki",
+    "image": "peanut_chikki.jpg"
+  },
+  {
+    "dish_name": "Gulab Jamun",
+    "image": "gulab_jamun.jpg"
+  },
+  {
+    "dish_name": "Chocolate Brownie",
+    "image": "chocolate_brownie.jpg"
+  },
+  {
+    "dish_name": "Jeera Rice",
+    "image": "jeera_rice.jpg"
+  },
+  {
+    "dish_name": "Chole Bhature",
+    "image": "chole_bhature.jpg"
+  },
+  {
+    "dish_name": "Dal Makhani",
+    "image": "dal_makhani.jpg"
+  },
+  {
+    "dish_name": "Aloo Paratha",
+    "image": "aloo_paratha.jpg"
+  },
+  {
+    "dish_name": "Rogan Josh",
+    "image": "rogan_josh.jpg"
+  },
+  {
+    "dish_name": "Butter Chicken",
+    "image": "butter_chicken.jpg"
+  },
+  {
+    "dish_name": "Paneer Butter Masala",
+    "image": "paneer_butter_masala.jpg"
+  },
+  {
+    "dish_name": "Kadai Paneer",
+    "image": "kadai_paneer.jpg"
+  },
+  {
+    "dish_name": "Veg Thali",
+    "image": "veg_thali.jpg"
+  },
+  {
+    "dish_name": "Fish Fry",
+    "image": "fish_fry.jpg"
+  },
+  {
+    "dish_name": "Crab Masala",
+    "image": "crab_masala.jpg"
+  },
+  {
+    "dish_name": "Veg Thali Coastal",
+    "image": "veg_thali_coastal.jpg"
+  },
+  {
+    "dish_name": "Prawn Curry",
+    "image": "prawn_curry.jpg"
+  }
+]

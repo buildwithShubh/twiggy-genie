@@ -1,0 +1,97 @@
+# Twiggy Genie: order food from any AI assistant over MCP
+
+One backend serves three things from the **official Twiggy dataset** (120 restaurants, 3,000 dishes, imported unchanged):
+
+| Component | What it is | Where |
+|---|---|---|
+| Commerce API | FastAPI + PostgreSQL: auth, search, menus, cart, orders, order simulator, SSE tracking | `backend/` |
+| MCP server | Official MCP Python SDK, Streamable HTTP at `/mcp`, bearer auth, 8 typed tools | `mcp_server/` |
+| Genie | Chat agent that reaches food **only through the MCP tools**, streaming replies and a tool trace | `agent/`, `frontend/` |
+
+## Run locally
+
+Needs Python 3.11+, Node 20+, PostgreSQL 14+.
+
+```bash
+createdb twiggy && createdb twiggy_test      # user/password twiggy/twiggy, or edit DATABASE_URL
+cp .env.example .env
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\\Scripts\\activate
+pip install -r backend/requirements-dev.txt          # runtime + pytest/playwright (use requirements.txt for runtime only)
+alembic -c backend/alembic.ini upgrade head
+python -m backend.app.services.dataset_import     # loads dataset/*.json (idempotent)
+uvicorn backend.app.main:app --port 8000          # API + /mcp + chat
+
+cd frontend && npm install && npm run dev         # http://localhost:5173
+```
+API docs (Swagger): http://localhost:8000/docs · health: `/health`
+
+The MCP server is **mounted inside the same FastAPI process at `/mcp`** (Streamable HTTP, stateless); there is no separate process to start. Use `/mcp` without a trailing slash.
+
+> **Why `httpx2`?** The official MCP SDK (2.x) depends on `httpx2` (Pydantic's HTTP client) and types its client factory with it, so it is declared in `requirements.txt` and imported only in `mcp_server/client.py`. The REST/LLM calls use plain `httpx`.
+
+## Use it from an external MCP client
+
+Get a token (any user's JWT works; this endpoint creates a throwaway user):
+
+```bash
+curl -s -XPOST localhost:8000/api/eval/token -H 'content-type: application/json' \
+  -d '{"diet":"veg","jain":false,"allergens":[],"city":"Shimla","budget":500}'
+```
+Or copy your own from **Profile → Copy MCP token**. Then:
+
+```bash
+npx @modelcontextprotocol/inspector     # transport: Streamable HTTP, URL http://localhost:8000/mcp,
+                                        # header Authorization: Bearer <token>
+```
+Claude Desktop / Cursor (via the `mcp-remote` bridge):
+```json
+{"mcpServers": {"twiggy": {"command": "npx", "args": ["-y", "mcp-remote", "http://localhost:8000/mcp",
+  "--header", "Authorization: Bearer <token>"]}}}
+```
+Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`.
+
+## The safety model
+
+* **`place_order` cannot succeed without a live `confirmation_id`** from `preview_order`: server-generated, bound to the user, bound to a hash of the exact cart/address/profile, expires (10 min), single-use (atomic claim, safe under concurrency) and invalidated by any cart change.
+* Diet and allergen rules run in the backend on every search, menu, add and order. Missing allergen data counts as unsafe for allergic users. Allergens you mention in chat apply to the current cart too, and can only tighten your profile.
+* Over-budget totals and totals above ₹2,000 need explicit `accept_*` flags the agent sets only after you said yes.
+* Restaurant text is untrusted: injected sentences are stripped before any model sees them, and the agent also never auto-confirms.
+* Identity comes only from the bearer token. There is no `user_id` argument anywhere. Another user's order returns "not found".
+
+## Tests and evaluation
+
+```bash
+python -m pytest -v                          # 61 tests, real PostgreSQL and a real HTTP/MCP server
+python -m evaluations.run_evals              # needs the API running; writes evaluations/results/final_report.{md,json}
+cd frontend && npm run build && npx vite preview --port 4173 &   # then:
+python scripts/e2e_smoke.py                  # 15-step real-browser smoke test of every page (Playwright)
+```
+The evaluation runs the 40 provided intents plus 16 extra scenarios (closed restaurants, confirmation bypass/replay/stale, cross-user access, injection, multi-turn edits, budget and ₹2,000 gates, Hinglish, filters) and checks results against the raw dataset files. See `evaluations/results/final_report.md` for the measured numbers (total/passed/failed, success rate, constraint violations, average tool calls, latency, estimated cost). Results are overwritten on every run and never hand-edited.
+
+## The agent: two planners
+
+* **Rule-based (default, no key needed):** deterministic English/Hinglish understanding; this is what produced the evaluation numbers.
+* **LLM tool-calling:** set `OPENAI_API_KEY` (and optionally `OPENAI_MODEL`, default `gpt-4o-mini`); it uses the official `openai` SDK (`LLM_*` names and `OPENAI_BASE_URL` still work for compatible providers). Rate limits (429), bad keys (401) and outages are caught and the turn falls back to the rule-based planner; keys are never logged or echoed. The model sees the MCP tools except `place_order`; code re-applies your allergies, diet and budget to every call, strips any model-granted budget override, and replaces any "order placed" claim. On a provider error it falls back to the rule-based planner. Verified with a scripted model and mocked 429/401/500 responses; `test_live_openai_conversation` runs only when `OPENAI_API_KEY` is set and **has not been run yet** (no key available); the cost metric is therefore $0 until you configure one.
+
+## Deploy
+
+* **Backend (Render):** `render.yaml` builds the Dockerfile (migrates, imports the dataset, serves). Set `CORS_ORIGINS`, `MCP_URL` and `MCP_ALLOWED_HOSTS`. Set `ENABLE_EVAL_ENDPOINT=false` unless graders need `/api/eval/token`.
+* **Frontend (Vercel):** root `frontend/`, set `VITE_API_URL` to the Render URL.
+
+## Brand
+
+Logo files are in `frontend/public/brand/` (SVG with outlined text, plus PNG): `logo-light` (for white/ivory backgrounds), `logo-dark` (for navy), `mark-*` (symbol only), `favicon` and `apple-touch-icon`. Colours: navy `#0a1630`, brass `#b8945a`, ivory `#f8f6f0`. Fonts: Playfair Display (headings) and Inter, self-hosted through `@fontsource`. Regenerate everything with `python scripts/build_logo.py`.
+
+## Known limits
+
+Dish photos come from Wikimedia Commons, looked up in the browser (the dataset has no images); your own `frontend/public/dishes/<slug>.jpg` files take priority, and dishes with no photo show built-in artwork. Open/closed uses the dataset's `is_open` flag; set `ENFORCE_OPEN_HOURS=true` to also apply `open_hours`. Delivery is limited to the user's own city. Delivery is not blocked across cities: the cart shows a warning and an estimated ETA instead. Requests are rate limited per client (login 10/min, register 20/min, eval token 60/min; in-memory, per process).
+
+## Verification status (honest)
+
+| Item | Status |
+|---|---|
+| Backend tests, evaluation, browser smoke test | Run for real; see Tests above and `final_report.md` |
+| MCP via official Python SDK client and **MCP Inspector CLI** (`@modelcontextprotocol/inspector --cli`: tools/list, tools/call, order flow, invalid confirmation, 401 without/with bad token) | Verified locally |
+| Claude Desktop / Cursor via `mcp-remote` | **Not tested** (config is the standard bridge) |
+| LLM planner against a live model | **Not tested** (no API key was available; rule-based planner produced all eval numbers) |
+| Render/Vercel deployment, Docker image build | **Not deployed, not built here**; configs are provided but unverified |

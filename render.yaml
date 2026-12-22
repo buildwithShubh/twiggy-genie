@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: twiggy-genie-api
+    runtime: docker
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        fromDatabase: {name: twiggy-db, property: connectionString}
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false        # your Vercel URL, e.g. https://twiggy-genie.vercel.app
+      - key: MCP_URL
+        sync: false        # https://<this-service>.onrender.com/mcp
+      - key: MCP_ALLOWED_HOSTS
+        sync: false        # <this-service>.onrender.com
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: ENABLE_EVAL_ENDPOINT
+        value: "true"   # set to false after grading
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        sync: false
+databases:
+  - name: twiggy-db
+    plan: free
