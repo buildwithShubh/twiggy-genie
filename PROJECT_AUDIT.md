@@ -117,3 +117,8 @@ Method: read every module, scanned all imports against installed packages, probe
 | T-3 LLM not evaluated | **Open** | |
 
 Observation from the Inspector run: `search_restaurants(query="biryani")` for a Bengaluru user returns 0 matches. That is correct: the official data has no biryani restaurant or dish in Bengaluru (all 350 biryani dishes are in other cities).
+
+
+## 10. UI/feature update (2026-12-23)
+
+Added: public showcase and cities endpoints, dynamic city selection, redesigned home page and footer pages, one-module voice (STT+TTS), per-user revocable/expiring MCP tokens. Bugs found by the new tests and fixed: (1) MCP tools re-verified the bearer token without allowing MCP-only tokens, so tool calls with them failed; (2) a thrown `speechSynthesis` error unmounted the whole chat (now caught). Voice and the Inspector findings are described in README. Still open: live LLM, Claude Desktop, Render/Vercel deployment, real-microphone testing.

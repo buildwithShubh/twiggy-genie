@@ -34,6 +34,19 @@ class RevokedToken(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class McpToken(Base):
+    """A long-lived bearer token a user created for an MCP client. Only its jti is stored, never the token."""
+    __tablename__ = "mcp_tokens"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)  # the token's jti
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    label: Mapped[str] = mapped_column(String(60))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class Restaurant(Base):
     __tablename__ = "restaurants"
 

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Bill, DishArt, Lines, rupees, VegMark } from '../components/ui'
+import { Bill, DishArt, Lines, Notice, rupees, VegMark } from '../components/ui'
 import { useChat } from '../hooks/useChat'
-import { useVoice } from '../hooks/useVoice'
+import { useVoice, VOICE_LANGS, type VoiceLang } from '../hooks/useVoice'
 import type { Message, Preview, ToolStep } from '../types'
 
 const EXAMPLES = ['Something spicy under ₹300 within 30 minutes', 'A light lunch', 'Chicken biryani for two', 'Kuch meetha, 200 ke andar']
@@ -60,16 +60,44 @@ function ConfirmDialog({ preview, onConfirm, onCancel }: { preview: Preview; onC
   )
 }
 
+const BARE_CONFIRM = /^\s*(yes|yeah|yep|haan|han|ha|confirm|ok|okay|theek hai)\b/i
+
 export default function Chat() {
   const { messages, cart, pending, busy, planner, send, reset, dismiss } = useChat()
   const [text, setText] = useState('')
-  const voice = useVoice(setText)
+  const [lang, setLang] = useState<VoiceLang>('en-IN')
+  const [hint, setHint] = useState('')
   const end = useRef<HTMLDivElement>(null)
+  const pendingRef = useRef(pending)
+  pendingRef.current = pending
+  const sendRef = useRef(send)
+  sendRef.current = send
+  const voice = useVoice({
+    lang,
+    onInterim: setText,
+    onFinal: heard => {
+      setText(heard)
+      // Placing an order must be a deliberate act: a spoken "yes" while a preview is open only fills the box.
+      if (pendingRef.current && BARE_CONFIRM.test(heard)) { setHint('Press "Send" or the "Yes, place order" button to confirm. Voice alone will not place an order.'); return }
+      setHint(''); sendRef.current(heard); setText('')
+    },
+  })
   useEffect(() => { end.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [messages])
+
+  // Speak each new assistant reply once, when it has finished streaming. Replies restored from history are never spoken.
+  const wasBusy = useRef(false)
+  useEffect(() => {
+    if (wasBusy.current && !busy) {
+      const last = messages[messages.length - 1]
+      if (last?.role === 'assistant' && last.content) voice.speak(last.content, `${messages.length}:${last.content}`)
+    }
+    wasBusy.current = busy
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [busy])
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (text.trim() && !busy) { send(text.trim()); setText('') }
+    if (text.trim() && !busy) { voice.stopSpeaking(); voice.stopListening(); setHint(''); send(text.trim()); setText('') }
   }
   const lastOptions = messages.map(m => Boolean(m.options)).lastIndexOf(true)
 
@@ -98,11 +126,32 @@ export default function Chat() {
           ))}
           <div ref={end} />
         </div>
-        <form onSubmit={submit} className="flex gap-2 border-t border-navy-100 pt-3">
-          <input className="field" aria-label="Message Genie" placeholder="Type in English or Hinglish…" maxLength={1000} value={text} onChange={e => setText(e.target.value)} />
-          {voice.supported && <button type="button" className="btn-ghost" aria-pressed={voice.listening} onClick={voice.toggle}>{voice.listening ? 'Stop' : '🎙 Speak'}</button>}
+        <div className="min-h-6 pt-1 text-xs" aria-live="polite">
+          {voice.listening && <p className="flex items-center gap-2 font-medium text-rose-700"><span className="size-2 animate-pulse rounded-full bg-rose-600" />Listening… speak now{text && <span className="font-normal italic text-navy-400">“{text}”</span>}</p>}
+          {voice.processing && !voice.listening && <p className="text-navy-400">Processing what you said…</p>}
+          {voice.speaking && <p className="text-navy-600">Genie is speaking…</p>}
+          {hint && <p className="text-amber-800">{hint}</p>}
+        </div>
+        {voice.error && <div className="mb-2 flex items-start gap-2"><div className="flex-1"><Notice>{voice.error}</Notice></div><button type="button" className="btn-ghost" onClick={voice.clearError}>Dismiss</button></div>}
+        <form onSubmit={submit} className="flex flex-wrap gap-2 border-t border-navy-100 pt-3">
+          <input className="field min-w-0 flex-1 basis-48" aria-label="Message Genie" placeholder="Type or tap the microphone…" maxLength={1000} value={text}
+            onFocus={voice.stopSpeaking} onChange={e => { voice.stopSpeaking(); setText(e.target.value) }} />
+          <select className="field w-auto" aria-label="Voice language" value={lang} disabled={voice.listening} onChange={e => setLang(e.target.value as VoiceLang)}>
+            {VOICE_LANGS.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
+          </select>
+          <button type="button" className={voice.listening ? 'btn' : 'btn-ghost'} aria-pressed={voice.listening} disabled={!voice.inputSupported || busy}
+            title={voice.inputSupported ? 'Speak your order' : 'Voice input is not supported in this browser'} onClick={voice.toggleListening}>
+            {voice.listening ? '■ Stop' : '🎙 Speak'}
+          </button>
+          {voice.speaking && <button type="button" className="btn-ghost" onClick={voice.stopSpeaking}>Stop speaking</button>}
+          {voice.outputSupported && (
+            <button type="button" className="btn-ghost" aria-pressed={voice.muted} onClick={voice.toggleMute} title={voice.muted ? 'Turn voice replies on' : 'Mute voice replies'}>
+              {voice.muted ? '🔇 Muted' : '🔊 Voice on'}
+            </button>
+          )}
           <button className="btn" disabled={busy || !text.trim()}>Send</button>
         </form>
+        {!voice.inputSupported && <p className="mt-2 text-xs text-navy-400">Voice input needs a browser with speech recognition (Chrome, Edge or Safari) on a secure connection. You can keep typing.</p>}
       </section>
       <aside className="card h-fit space-y-3">
         <h2 className="font-semibold">Live cart</h2>

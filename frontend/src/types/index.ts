@@ -40,3 +40,19 @@ export type ChatEvent =
   | { type: 'recommendations'; options: Option[]; quantity: number }
   | { type: 'error'; message: string }
   | { type: 'done'; planner: string; latency_ms: number; awaiting_confirmation: boolean }
+
+export interface City { city: string; restaurants: number; open_restaurants: number }
+export interface ShowcaseDish {
+  dish_id: string; name: string; price: number; rating: number; veg_type: 'veg' | 'egg' | 'nonveg'; spice_level: number
+  allergens: string[] | null; restaurant_id: string; restaurant_name: string; cuisine: string; city: string
+}
+export interface Showcase {
+  city: string | null; stats: { restaurants: number; dishes: number; cuisines: number }
+  categories: { name: string; restaurants: number; sample_dish: string | null }[]
+  trending: ShowcaseDish[]; specials: ShowcaseDish[]
+  top_restaurants: { restaurant_id: string; name: string; cuisine: string; city: string; rating: number; open_hours: string; sample_dish: string | null }[]
+}
+export interface McpTokenInfo {
+  id: string; label: string; created_at: string; expires_at: string; last_used_at: string | null; status: 'active' | 'expired' | 'revoked'
+}
+export interface McpInfo { mcp_url: string; tools: string[]; default_days: number; max_days: number }

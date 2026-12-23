@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from backend.app.auth.security import hash_password, verify_password
 from backend.app.models import User
 from backend.app.schemas.auth import EvalProfileIn, ProfileFields, RegisterIn
-from backend.app.services import safety
+from backend.app.services import geo, safety
 from backend.app.services.errors import DomainError
 
 # Verified against when the email is unknown, so both failures take similar time.
@@ -37,7 +37,10 @@ def login(db: Session, email: str, password: str) -> User:
 
 
 def update_profile(db: Session, user: User, data: ProfileFields) -> User:
-    for key, value in data.model_dump().items():
+    values = data.model_dump()
+    if geo.city_key(values["city"]) != geo.city_key(user.city) and (values["lat"], values["lng"]) == (user.lat, user.lng):
+        values["lat"] = values["lng"] = None  # coordinates belonged to the old city; delivery estimates use the new city centre
+    for key, value in values.items():
         setattr(user, key, value)
     db.flush()
     return user

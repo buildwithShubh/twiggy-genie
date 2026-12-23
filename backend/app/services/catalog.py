@@ -67,10 +67,11 @@ def search_restaurants(
 ) -> SearchResult:
     filters = Filters(user, diet, exclude_allergens)
     wanted_city = geo.city_key(city or user.city)
-    served = wanted_city in geo.CITY_CENTRES
+    city_clause = Restaurant.city.ilike(like_escape(wanted_city), escape="\\")
+    served = wanted_city in geo.CITY_CENTRES or db.scalar(select(Restaurant.id).where(city_clause).limit(1)) is not None
     stmt = select(Restaurant).options(selectinload(Restaurant.dishes))
     if served:
-        stmt = stmt.where(Restaurant.city.ilike(wanted_city))
+        stmt = stmt.where(city_clause)
     if cuisine:
         stmt = stmt.where(Restaurant.cuisine.ilike(f"%{like_escape(cuisine.strip())}%", escape="\\"))
     if restaurant_name:
@@ -96,7 +97,7 @@ def search_restaurants(
 
     note = None
     if not served:
-        note = (f"'{city or user.city}' is not one of the six cities in the catalogue, so these results "
+        note = (f"'{city or user.city}' is not a city we deliver in, so these results "
                 "cover all cities and delivery times are unavailable.")
     return SearchResult(city=city or user.city, total_matches=len(results), restaurants=results[:limit], note=note)
 

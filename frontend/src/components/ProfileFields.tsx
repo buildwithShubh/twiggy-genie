@@ -1,9 +1,9 @@
 import type { Diet, Profile } from '../types'
+import CitySelect from './CitySelect'
 
-const CITIES = ['Bengaluru', 'Mumbai', 'Delhi', 'Hyderabad', 'Chennai', 'Pune']
 export const ALLERGENS = ['dairy', 'gluten', 'soy', 'peanut', 'tree_nut', 'egg', 'shellfish']
 export type ProfileForm = Omit<Profile, 'id' | 'email'>
-export const emptyProfile: ProfileForm = { full_name: '', address: '', city: 'Bengaluru', lat: null, lng: null, diet: 'nonveg', allergens: [], default_budget: null }
+export const emptyProfile: ProfileForm = { full_name: '', address: '', city: '', lat: null, lng: null, diet: 'nonveg', allergens: [], default_budget: null }
 
 export default function ProfileFields({ value, onChange }: { value: ProfileForm; onChange: (v: ProfileForm) => void }) {
   const set = <K extends keyof ProfileForm>(key: K, v: ProfileForm[K]) => onChange({ ...value, [key]: v })
@@ -11,11 +11,7 @@ export default function ProfileFields({ value, onChange }: { value: ProfileForm;
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <label className="text-sm font-medium">Full name<input className="field" required maxLength={120} value={value.full_name} onChange={e => set('full_name', e.target.value)} /></label>
-      <label className="text-sm font-medium">City
-        <select className="field" value={value.city} onChange={e => set('city', e.target.value)}>
-          {[...new Set([...CITIES, value.city])].map(c => <option key={c}>{c}</option>)}
-        </select>
-      </label>
+      <CitySelect label="City" value={value.city} onChange={v => set('city', v)} />
       <label className="text-sm font-medium sm:col-span-2">Delivery address<input className="field" required maxLength={500} value={value.address} onChange={e => set('address', e.target.value)} /></label>
       <label className="text-sm font-medium">Food preference
         <select className="field" value={value.diet} onChange={e => set('diet', e.target.value as Diet)}>

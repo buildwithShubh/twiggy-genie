@@ -31,7 +31,7 @@ def run(action: Callable[[Session, User], T]) -> T:
         raise ToolError("UNAUTHENTICATED: Bearer token required.")
     try:
         with session_scope() as db:
-            user, _ = authenticate(db, access.token)
+            user, _ = authenticate(db, access.token, allow_mcp=True)
             return action(db, user)
     except DomainError as exc:
         raise ToolError(str(exc)) from exc

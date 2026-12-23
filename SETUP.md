@@ -71,3 +71,5 @@ Bina key ke rule-based Genie chalta hai. Asli LLM ke liye `.env` mein `LLM_API_K
 * **Dish images:** `frontend/public/dishes/` me 47 AI-generated images hain; naya map banane ke liye `python scripts/build_dish_image_map.py`.
 * **Browser test:** `cd frontend && npm run build && npx vite preview --port 4173`, phir `python scripts/e2e_smoke.py`.
 * **Deploy:** repo GitHub par push karke Render Blueprint (`render.yaml`) aur Vercel (root `frontend/`, `VITE_API_URL`=Render URL) se connect kijiye.
+
+* **Update ke baad:** `alembic -c backend/alembic.ini upgrade head` (setup script ye khud chalata hai) naya `mcp_tokens` table banata hai. Browser tests: `python scripts/e2e_smoke.py` aur `python scripts/e2e_features.py`.

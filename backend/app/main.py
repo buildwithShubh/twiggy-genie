@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from backend.app.api import auth, chat, commerce
+from backend.app.api import auth, chat, commerce, mcp_tokens, public
 from backend.app.config import get_settings
 from backend.app.database.session import session_scope
 from backend.app.services import simulator
@@ -53,6 +53,8 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(commerce.router)
     app.include_router(chat.router)
+    app.include_router(mcp_tokens.router)
+    app.include_router(public.router)
     app.mount("/", mcp_app)  # provides /mcp; must stay last
     return app
 

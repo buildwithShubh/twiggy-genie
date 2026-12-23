@@ -14,6 +14,14 @@
   --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
 }
 
+@keyframes rise { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+@keyframes shimmer { 0% { background-position: -200% 0 } 100% { background-position: 200% 0 } }
+.animate-rise { animation: rise .45s ease-out both; }
+.skeleton { background: linear-gradient(90deg, var(--color-navy-100) 25%, var(--color-navy-50) 37%, var(--color-navy-100) 63%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: .75rem; }
+:focus-visible { outline: 2px solid var(--color-saffron); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+
 body { @apply bg-navy-50 text-navy-900 antialiased; }
 h1, h2, h3 { @apply font-display tracking-normal; }
 
@@ -23,5 +31,6 @@ h1, h2, h3 { @apply font-display tracking-normal; }
   .btn-ghost { @apply inline-flex items-center justify-center rounded-md border border-navy-200 bg-white px-3 py-2 text-sm font-medium text-navy-900 transition hover:border-navy-900 disabled:opacity-50; }
   .field { @apply w-full rounded-md border border-navy-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-navy-900 focus:ring-1 focus:ring-navy-900; }
   .chip { @apply inline-flex items-center rounded-full border border-navy-200 bg-navy-50 px-2 py-0.5 text-xs font-medium text-navy-800; }
+  .card-hover { @apply transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-saffron/60; }
   .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.2em] text-saffron; }
 }

@@ -67,7 +67,7 @@ with sync_playwright() as p:
     def orders(): pg.goto(BASE + "/orders"); pg.locator("a[href^='/orders/']").first.wait_for()
     def profile():
         pg.goto(BASE + "/profile"); pg.get_by_role("button", name="Save preferences").click(); time.sleep(1)
-        pg.get_by_role("button", name="Copy MCP token").wait_for()
+        pg.get_by_role("button", name="Create MCP token").wait_for()
     def empty_cart():
         pg.goto(BASE + "/cart"); pg.get_by_text("Your cart is empty").wait_for()
     def notfound(): pg.goto(BASE + "/nope"); pg.get_by_text("Page not found").wait_for()

@@ -61,10 +61,11 @@ Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_or
 ## Tests and evaluation
 
 ```bash
-python -m pytest -v                          # 61 tests, real PostgreSQL and a real HTTP/MCP server
+python -m pytest -v                          # 71 tests (+1 live-OpenAI test that runs only with a key), real PostgreSQL and a real HTTP/MCP server
 python -m evaluations.run_evals              # needs the API running; writes evaluations/results/final_report.{md,json}
 cd frontend && npm run build && npx vite preview --port 4173 &   # then:
-python scripts/e2e_smoke.py                  # 15-step real-browser smoke test of every page (Playwright)
+python scripts/e2e_smoke.py                  # 16-step real-browser smoke test of every page (Playwright)
+python scripts/e2e_features.py               # 19 browser checks: home, cities, voice (mocked speech APIs), MCP tokens, footer
 ```
 The evaluation runs the 40 provided intents plus 16 extra scenarios (closed restaurants, confirmation bypass/replay/stale, cross-user access, injection, multi-turn edits, budget and ₹2,000 gates, Hinglish, filters) and checks results against the raw dataset files. See `evaluations/results/final_report.md` for the measured numbers (total/passed/failed, success rate, constraint violations, average tool calls, latency, estimated cost). Results are overwritten on every run and never hand-edited.
 
@@ -95,3 +96,24 @@ Dish photos come from Wikimedia Commons, looked up in the browser (the dataset h
 | Claude Desktop / Cursor via `mcp-remote` | **Not tested** (config is the standard bridge) |
 | LLM planner against a live model | **Not tested** (no API key was available; rule-based planner produced all eval numbers) |
 | Render/Vercel deployment, Docker image build | **Not deployed, not built here**; configs are provided but unverified |
+
+
+## UI update: home page, voice, cities, MCP tokens
+
+* **Home page** (`/`): hero, cuisine categories, trending dishes, top restaurants, today's specials, how it works, benefits and a footer. All data comes from the public `GET /api/showcase?city=` (open restaurants and available dishes only, no personal data). Categories are whatever cuisines exist in the selected city, so there are no empty "Pizza" or "Burger" tiles: the official dataset has none. "Today's specials" are the menu's own `(Special)` dishes, rotated daily. Footer pages: About, Help/FAQ, Contact. Social links and the contact e-mail appear only if `VITE_SOCIAL_*` / `VITE_CONTACT_EMAIL` are set at build time.
+* **Cities** are read from `GET /api/cities` (cities with at least one open restaurant). The top-bar selector, signup form, profile and restaurant filter all use it. For signed-in users the choice is saved to the profile (`PUT /api/profile`); changing city drops old coordinates so delivery estimates use the new city. Guests keep their choice in the browser.
+* **Voice** (`frontend/src/hooks/useVoice.ts`, one module for both directions): speech-to-text with interim text, English/Hinglish and Hindi, listening/processing indicators and readable permission/no-speech/network errors; text-to-speech with mute (remembered), stop, no repeated replies, and interruption (starting the mic, typing or sending silences Genie). A spoken "yes" while an order preview is open never places the order; it only fills the box. Browsers without speech recognition get a disabled button and a note.
+* **MCP tokens** (Profile page): create a named token with an expiry (7/30/90/365 days), see it once, copy it, list tokens with status and last use, revoke instantly. Tokens are per user, valid for `/mcp` only (REST rejects them), checked on every call, and stored server-side only as an id (`mcp_tokens` table, migration `0002`; run `alembic upgrade head`). Endpoints: `GET /api/mcp-tokens/info`, `GET|POST /api/mcp-tokens`, `DELETE /api/mcp-tokens/{id}`.
+
+### Verification of this update (actual runs)
+
+| Check | Result |
+|---|---|
+| `pytest` | 71 passed, 1 skipped (live OpenAI, needs a key) |
+| `npm run build` | passes |
+| `scripts/e2e_smoke.py` (real Chromium) | 16/16 |
+| `scripts/e2e_features.py` (real Chromium) | 19/19 |
+| MCP Inspector CLI with a user-created MCP token | tools/list (8 tools), tool call, invalid `confirmation_id` rejected, REST 401, revoked token rejected |
+| Evaluation (`final_report.md`) | 56/56, 0 constraint violations (rule-based planner) |
+
+**Not verified:** real microphone and speech engines (headless Chromium has none; the voice tests replace `SpeechRecognition` and `speechSynthesis` with recording fakes, so they prove the app's behaviour, not browser speech quality or Hindi accuracy), Claude Desktop itself, a live OpenAI model, and any Render/Vercel deployment.

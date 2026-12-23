@@ -7,9 +7,9 @@ import type { Dish, Restaurant } from '../types'
 
 export default function Menu() {
   const { id } = useParams()
-  const { data, error } = useLoad(() => api<{ restaurant: Restaurant; dishes: Dish[] }>(`/api/restaurants/${id}/menu`), [id])
+  const { data, error, reload } = useLoad(() => api<{ restaurant: Restaurant; dishes: Dish[] }>(`/api/restaurants/${id}/menu`), [id])
   const [safeOnly, setSafeOnly] = useState(true)
-  if (error) return <Notice>{error}</Notice>
+  if (error) return <Notice>{error} <button className="font-semibold underline" onClick={reload}>Retry</button></Notice>
   if (!data) return <Loading />
   const { restaurant: r } = data
   const dishes = data.dishes.filter(d => !safeOnly || d.safe_for_you)
@@ -24,7 +24,7 @@ export default function Menu() {
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={safeOnly} onChange={e => setSafeOnly(e.target.checked)} />Only show dishes safe for my diet and allergies ({data.dishes.filter(d => d.safe_for_you).length} of {data.dishes.length})</label>
       <div className="grid gap-3 md:grid-cols-2">
         {dishes.map(d => (
-          <article key={d.dish_id} className="card flex gap-3">
+          <article key={d.dish_id} className="card card-hover flex gap-3">
             <DishArt name={d.name} />
             <div className="min-w-0 flex-1">
               <h2 className="flex items-center gap-2 font-semibold"><VegMark type={d.veg_type} />{d.name}</h2>

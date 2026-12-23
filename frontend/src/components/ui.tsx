@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, ApiError } from '../services/api'
 import { DISH_IMAGES } from '../services/dishImages'
+import { useToast } from './Toast'
 import type { Cart, Line } from '../types'
 
 export const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`
@@ -64,7 +65,17 @@ export function Notice({ children, tone = 'error' }: { children: ReactNode; tone
   return <div role={tone === 'error' ? 'alert' : 'status'} className={`rounded-xl border px-3 py-2 text-sm ${style}`}>{children}</div>
 }
 
-export const Loading = () => <p className="p-8 text-center text-sm text-navy-400">Loading…</p>
+export const Skeleton = ({ className = '' }: { className?: string }) => <div aria-hidden className={`skeleton ${className}`} />
+
+/** Placeholder cards shown while a list loads. */
+export const Loading = ({ cards = 6, ratio = 'h-24' }: { cards?: number; ratio?: string }) => (
+  <div role="status" aria-label="Loading" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <span className="sr-only">Loading…</span>
+    {Array.from({ length: cards }, (_, i) => (
+      <div key={i} className="card space-y-3"><Skeleton className={`${ratio} w-full`} /><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-1/2" /></div>
+    ))}
+  </div>
+)
 
 export function Bill({ cart }: { cart: Cart }) {
   return (
@@ -92,12 +103,13 @@ export function AddButton({ dishId, disabled }: { dishId: string; disabled?: boo
   const [state, setState] = useState<'idle' | 'busy' | 'added'>('idle')
   const [error, setError] = useState('')
   const navigate = useNavigate()
+  const toast = useToast()
 
   async function add(flags: Record<string, boolean> = {}) {
     setState('busy'); setError('')
     try {
       await api<Cart>('/api/cart/items', 'POST', { dish_id: dishId, quantity: 1, ...flags })
-      setState('added')
+      setState('added'); toast('success', 'Added to your cart')
     } catch (e) {
       setState('idle')
       const err = e as ApiError

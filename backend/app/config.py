@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://twiggy:twiggy@localhost:5432/twiggy"
     jwt_secret: str = DEV_SECRET
     jwt_ttl_minutes: int = 60 * 24
+    mcp_token_default_days: int = 30
+    mcp_token_max_days: int = 365
+    mcp_tokens_per_user: int = 10
     cors_origins: str = "http://localhost:5173"
     enable_eval_endpoint: bool = True
 
@@ -33,6 +36,7 @@ class Settings(BaseSettings):
     timezone: str = "Asia/Kolkata"
 
     # Public URL of the MCP endpoint the agent connects to.
+    public_base_url: str = ""  # e.g. https://api.example.com; shown to users as the MCP address
     mcp_url: str = "http://127.0.0.1:8000/mcp"
     mcp_allowed_hosts: str = ""  # comma separated; empty disables Host-header checking
 
