@@ -46,7 +46,7 @@ with sync_playwright() as p:
             return pg.evaluate("[...document.images].filter(i => i.naturalWidth === 0).map(i => i.src)")
         pg.goto(BASE + "/restaurants"); pg.locator("a[href^='/restaurants/R'] img").first.wait_for()
         broken = loaded(); n1 = pg.locator("img[src^='/dishes/']").count()
-        pg.locator("a[href^='/restaurants/R']").first.click(); pg.locator("img[src^='/dishes/']").first.wait_for()
+        pg.locator("a[href^='/restaurants/R']").first.click(); pg.wait_for_url("**/restaurants/R*"); pg.locator("img[src^='/dishes/']").first.wait_for()
         broken += loaded(); n2 = pg.locator("img[src^='/dishes/']").count()
         pg.goto(BASE + "/"); pg.locator("img[src^='/dishes/']").first.wait_for(); broken += loaded()
         assert n1 > 0 and n2 > 0, f"no local images shown (restaurants={n1}, menu={n2})"
