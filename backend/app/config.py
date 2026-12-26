@@ -16,6 +16,11 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://twiggy:twiggy@localhost:5432/twiggy"
     jwt_secret: str = DEV_SECRET
     jwt_ttl_minutes: int = 60 * 24
+    # First administrator, created at startup when both are set. Never logged, never in the repo.
+    admin_email: str = ""
+    admin_password: str = ""
+    admin_session_minutes: int = 60 * 8
+    rate_limit_admin_login_per_min: int = 5
     mcp_token_default_days: int = 30
     mcp_token_max_days: int = 365
     mcp_tokens_per_user: int = 10

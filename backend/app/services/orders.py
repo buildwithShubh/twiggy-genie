@@ -97,7 +97,7 @@ def place_order(db: Session, user: User, confirmation_id: str, *, accept_over_bu
 
 def sync_status(order: Order) -> None:
     """The simulator: status advances one step every ORDER_STEP_SECONDS and never goes backwards."""
-    if order.status == "CANCELLED":
+    if order.status == "CANCELLED" or order.manual_status:  # an admin took control of this order
         return
     step = max(get_settings().order_step_seconds, 1)
     target = min(int((_now() - order.created_at).total_seconds() // step), len(FLOW) - 1)

@@ -36,6 +36,7 @@ class ShowcaseDish(BaseModel):
     veg_type: str
     spice_level: int
     allergens: list[str] | None
+    image_url: str | None = None
     restaurant_id: str
     restaurant_name: str
     cuisine: str
@@ -78,7 +79,7 @@ def _dish(d: Dish) -> ShowcaseDish:
     name, _ = clean_text(d.name)
     r = d.restaurant
     return ShowcaseDish(dish_id=d.id, name=name or d.id, price=d.price, rating=d.rating, veg_type=d.veg_type,
-                        spice_level=d.spice_level, allergens=d.allergens, restaurant_id=r.id,
+                        spice_level=d.spice_level, allergens=d.allergens, image_url=d.image_url, restaurant_id=r.id,
                         restaurant_name=clean_text(r.name)[0] or r.id, cuisine=r.cuisine, city=r.city)
 
 

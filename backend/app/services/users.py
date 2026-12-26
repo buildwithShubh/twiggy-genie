@@ -33,6 +33,17 @@ def login(db: Session, email: str, password: str) -> User:
     user = db.scalar(select(User).where(User.email == email.lower()))
     if not verify_password(user.password_hash if user else _DUMMY_HASH, password) or not user:
         raise DomainError("UNAUTHENTICATED", "Wrong email or password.")
+    if user.role != "customer":  # administrators sign in on their own page; same message so roles are not revealed
+        raise DomainError("UNAUTHENTICATED", "Wrong email or password.")
+    if not user.is_active:
+        raise DomainError("UNAUTHENTICATED", "This account has been disabled. Contact support.")
+    return user
+
+
+def admin_login(db: Session, email: str, password: str) -> User:
+    user = db.scalar(select(User).where(User.email == email.lower()))
+    if not verify_password(user.password_hash if user else _DUMMY_HASH, password) or not user or user.role != "admin" or not user.is_active:
+        raise DomainError("UNAUTHENTICATED", "Wrong email or password.")
     return user
 
 

@@ -1,11 +1,9 @@
-"""Dynamic cities, public showcase, profile city, and the per-user MCP token lifecycle."""
-from datetime import datetime, timedelta, timezone
-
+"""Dynamic cities, public showcase, profile city, and the customer-side MCP removal."""
 import httpx
-import pytest
+import pytest  # noqa: F401
 
 from backend.app.database.session import session_scope
-from backend.app.models import McpToken, Restaurant
+from backend.app.models import Restaurant
 from backend.tests.conftest import BASE
 from mcp_server.client import open_session
 import asyncio
@@ -60,65 +58,11 @@ def test_changing_profile_city_changes_listings_and_delivery_estimates(account):
     assert all(r["min_eta_minutes"] < 90 for r in after["restaurants"] if r["min_eta_minutes"])  # local, not cross-country
 
 
-def mcp_list(token):
-    async def go():
-        async with open_session(f"{BASE}/mcp", token) as client:
-            return [t.name for t in (await client.list_tools()).tools]
-    return asyncio.run(go())
-
-
-def make_token(user, **body):
-    r = user.http.post("/api/mcp-tokens", json={"label": "test", **body})
-    assert r.status_code == 201, r.text
-    return r.json()
-
-
-def test_mcp_token_lifecycle_scope_revocation_and_expiry(account):
+def test_customers_have_no_mcp_token_management_api(account):
     user = account()
-    info = user.http.get("/api/mcp-tokens/info").json()
-    assert info["mcp_url"].endswith("/mcp") and len(info["tools"]) == 8
-    created = make_token(user, expires_in_days=7)
-    token = created["token"]
-    assert created["status"] == "active" and "token" not in user.http.get("/api/mcp-tokens").json()[0]  # shown once
-    assert len(mcp_list(token)) == 8  # works as an MCP bearer token
-    assert httpx.get(f"{BASE}/api/profile", headers={"Authorization": f"Bearer {token}"}, trust_env=False).status_code == 401  # not for REST
-    assert user.http.get("/api/mcp-tokens").json()[0]["last_used_at"] is not None
-
-    assert user.http.delete(f"/api/mcp-tokens/{created['id']}").status_code == 204
-    with pytest.raises(Exception):
-        mcp_list(token)  # revoked at once
-    assert user.http.get("/api/mcp-tokens").json()[0]["status"] == "revoked"
-    assert user.http.get("/api/profile").status_code == 200  # the login session is untouched
-
-    expiring = make_token(user)
-    with session_scope() as db:
-        db.get(McpToken, expiring["id"]).expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
-    with pytest.raises(Exception):
-        mcp_list(expiring["token"])  # the row says expired even though the JWT itself is still valid
-    assert user.http.get("/api/mcp-tokens").json()[0]["status"] == "expired"
-
-
-def test_mcp_tokens_are_user_specific(account):
-    alice, bob = account(), account()
-    token = make_token(alice)
-    assert bob.http.get("/api/mcp-tokens").json() == []
-    assert bob.http.delete(f"/api/mcp-tokens/{token['id']}").status_code == 404  # cannot revoke or even see it
-    assert len(mcp_list(token["token"])) == 8
-    # the token acts as Alice: her cart, not Bob's
-    assert alice.mcp("add_to_cart", dish_id="D0001")[0] is False
-    async def go():
-        async with open_session(f"{BASE}/mcp", token["token"]) as c:
-            return (await c.call_tool("view_cart", {})).structured_content
-    assert asyncio.run(go())["items"]
-    assert bob.http.get("/api/cart").json()["items"] == []
-
-
-def test_mcp_token_limits_and_bad_input(account):
-    user = account()
-    assert user.http.post("/api/mcp-tokens", json={"label": "x", "expires_in_days": 9999}).status_code == 422
-    assert user.http.post("/api/mcp-tokens", json={"label": "", "expires_in_days": 5}).status_code == 422
-    for _ in range(10):
-        make_token(user)
-    assert user.http.post("/api/mcp-tokens", json={"label": "one too many"}).status_code == 422
+    for method, path in [("get", "/api/mcp-tokens"), ("get", "/api/mcp-tokens/info"), ("post", "/api/mcp-tokens"),
+                         ("delete", "/api/mcp-tokens/abc")]:
+        assert getattr(user.http, method)(path).status_code in (404, 405), path
+    assert user.http.get("/api/admin/mcp").status_code == 403
     assert httpx.post(f"{BASE}/mcp", headers={"Authorization": "Bearer nope", "accept": "application/json, text/event-stream"},
                       json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, trust_env=False).status_code == 401

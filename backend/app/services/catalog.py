@@ -30,7 +30,7 @@ def dish_out(dish: Dish, filters: Filters, location) -> DishOut:
         dish_id=dish.id, restaurant_id=dish.restaurant_id, name=name or dish.id, veg_type=dish.veg_type,
         jain_friendly=dish.jain_friendly, spice_level=dish.spice_level, allergens=dish.allergens,
         price=dish.price, prep_minutes=dish.prep_minutes, rating=dish.rating,
-        is_available=dish.is_available, eta_minutes=geo.eta_minutes(dish.prep_minutes, dish.restaurant, location),
+        is_available=dish.is_available, image_url=dish.image_url, eta_minutes=geo.eta_minutes(dish.prep_minutes, dish.restaurant, location),
         safe_for_you=not reasons, unsafe_reasons=reasons)
 
 

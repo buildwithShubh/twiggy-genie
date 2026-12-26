@@ -8,10 +8,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from backend.app.api import auth, chat, commerce, mcp_tokens, public
+from backend.app.api import admin, auth, chat, commerce, public
 from backend.app.config import get_settings
 from backend.app.database.session import session_scope
-from backend.app.services import simulator
+from backend.app.services import bootstrap, simulator
 from backend.app.services.errors import DomainError
 from mcp_server.server import build_app, build_server
 
@@ -25,6 +25,7 @@ def create_app() -> FastAPI:
 
     @contextlib.asynccontextmanager
     async def lifespan(_: FastAPI):
+        bootstrap.ensure_admin()
         async with mcp_server.session_manager.run():
             task = asyncio.create_task(simulator.run())
             try:
@@ -53,8 +54,8 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(commerce.router)
     app.include_router(chat.router)
-    app.include_router(mcp_tokens.router)
     app.include_router(public.router)
+    app.include_router(admin.router)
     app.mount("/", mcp_app)  # provides /mcp; must stay last
     return app
 

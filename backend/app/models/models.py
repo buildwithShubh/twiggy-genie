@@ -24,6 +24,8 @@ class User(Base):
     diet: Mapped[str] = mapped_column(String(10), default="nonveg")  # veg | nonveg | jain
     allergens: Mapped[list[str]] = mapped_column(JSON, default=list)
     default_budget: Mapped[int | None] = mapped_column(Integer)
+    role: Mapped[str] = mapped_column(String(10), default="customer", server_default="customer", index=True)  # customer | admin
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -35,7 +37,8 @@ class RevokedToken(Base):
 
 
 class McpToken(Base):
-    """A long-lived bearer token a user created for an MCP client. Only its jti is stored, never the token."""
+    """An MCP bearer token an administrator issued for a customer account. The token itself is never stored:
+    only its jti and a SHA-256 hash of it, so a leaked database cannot be replayed."""
     __tablename__ = "mcp_tokens"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)  # the token's jti
@@ -45,6 +48,9 @@ class McpToken(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    token_hash: Mapped[str | None] = mapped_column(String(64))
+    use_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    created_by: Mapped[str | None] = mapped_column(String(36))  # the admin who issued it
 
 
 class Restaurant(Base):
@@ -79,6 +85,7 @@ class Dish(Base):
     prep_minutes: Mapped[int] = mapped_column(Integer)
     rating: Mapped[float] = mapped_column(Float)
     is_available: Mapped[bool] = mapped_column(Boolean, default=True)
+    image_url: Mapped[str | None] = mapped_column(String(300))  # optional override of the bundled dish photo
 
     restaurant: Mapped[Restaurant] = relationship(back_populates="dishes")
 
@@ -139,6 +146,7 @@ class Order(Base):
     total: Mapped[int] = mapped_column(Integer)
     address: Mapped[str] = mapped_column(Text)
     eta_minutes: Mapped[int | None] = mapped_column(Integer)
+    manual_status: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")  # an admin set the status: stop auto-advancing
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     restaurant: Mapped[Restaurant] = relationship()

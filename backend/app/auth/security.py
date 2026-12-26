@@ -1,3 +1,5 @@
+import hashlib
+import hmac
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -25,11 +27,16 @@ def verify_password(password_hash: str, password: str) -> bool:
         return False
 
 
+def token_digest(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
 def create_token(user_id: str, *, kind: str = "session", ttl: timedelta | None = None, jti: str | None = None) -> str:
-    """kind="session" is what login issues (REST + MCP). kind="mcp" tokens work on /mcp only."""
+    """kind="session": customer login (REST and MCP). kind="mcp": /mcp only. kind="admin": admin API only."""
     now = datetime.now(timezone.utc)
+    default = timedelta(minutes=get_settings().admin_session_minutes if kind == "admin" else get_settings().jwt_ttl_minutes)
     claims = {"sub": user_id, "jti": jti or str(uuid.uuid4()), "iss": ISSUER, "iat": now, "typ": kind,
-              "exp": now + (ttl or timedelta(minutes=get_settings().jwt_ttl_minutes))}
+              "exp": now + (ttl or default)}
     return jwt.encode(claims, get_settings().jwt_secret, algorithm="HS256")
 
 
@@ -41,20 +48,33 @@ def decode_token(token: str) -> dict:
         raise DomainError("UNAUTHENTICATED", "Invalid or expired token.") from exc
 
 
-def authenticate(db: Session, token: str, *, allow_mcp: bool = False) -> tuple[User, dict]:
-    """The only way identity is established. REST rejects MCP-only tokens; the MCP server accepts both."""
+def authenticate(db: Session, token: str, *, allow_mcp: bool = False, allow_admin: bool = False,
+                 track_use: bool = False) -> tuple[User, dict]:
+    """The only way identity is established.
+    Customer REST accepts "session" tokens; MCP also accepts "mcp" tokens; the admin API accepts "admin" tokens.
+    Roles and account status are read from the database on every call, never trusted from the token."""
     claims = decode_token(token)
     user = db.get(User, claims["sub"])
     if not user or db.get(RevokedToken, claims["jti"]):
         raise DomainError("UNAUTHENTICATED", "Invalid or expired token.")
-    if claims.get("typ", "session") == "mcp":
+    if not user.is_active:
+        raise DomainError("UNAUTHENTICATED", "This account has been disabled.")
+    kind = claims.get("typ", "session")
+    if kind == "admin":
+        if not allow_admin or user.role != "admin":
+            raise DomainError("UNAUTHENTICATED", "This token is not valid here.")
+    elif user.role != "customer":
+        raise DomainError("UNAUTHENTICATED", "Invalid or expired token.")  # administrators have no customer sessions
+    elif kind == "mcp":
         if not allow_mcp:
             raise DomainError("UNAUTHENTICATED", "This token is only valid for the MCP endpoint.")
         row = db.get(McpToken, claims["jti"])
         now = datetime.now(timezone.utc)
-        if not row or row.user_id != user.id or row.revoked_at is not None or row.expires_at <= now:
+        if (not row or row.user_id != user.id or row.revoked_at is not None or row.expires_at <= now
+                or (row.token_hash and not hmac.compare_digest(row.token_hash, token_digest(token)))):
             raise DomainError("UNAUTHENTICATED", "This MCP token was revoked or has expired.")
-        if row.last_used_at is None or now - row.last_used_at > timedelta(seconds=60):
+        if track_use:
+            row.use_count += 1
             row.last_used_at = now
     return user, claims
 

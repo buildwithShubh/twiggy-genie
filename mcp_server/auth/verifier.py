@@ -11,7 +11,7 @@ from backend.app.services.errors import DomainError
 def _verify(token: str) -> AccessToken | None:
     try:
         with session_scope() as db:
-            user, claims = authenticate(db, token, allow_mcp=True)
+            user, claims = authenticate(db, token, allow_mcp=True, track_use=True)
             return AccessToken(token=token, client_id=user.id, scopes=[], expires_at=claims["exp"], subject=user.id)
     except DomainError:
         return None

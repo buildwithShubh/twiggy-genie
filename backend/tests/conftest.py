@@ -10,7 +10,8 @@ with socket.socket() as s:
     PORT = s.getsockname()[1]
 os.environ.update(DATABASE_URL=TEST_DB, MCP_URL=f"http://127.0.0.1:{PORT}/mcp", LLM_API_KEY="", LLM_MODEL="",
                   JWT_SECRET="test-secret-test-secret-test-secret-1234", ENVIRONMENT="test",
-                  ORDER_STEP_SECONDS="3600", RATE_LIMIT_EVAL_TOKEN_PER_MIN="100000", ENFORCE_OPEN_HOURS="false", DELIVERY_FEE="0")
+                  ORDER_STEP_SECONDS="3600", RATE_LIMIT_EVAL_TOKEN_PER_MIN="100000", ENFORCE_OPEN_HOURS="false", DELIVERY_FEE="0",
+                  ADMIN_EMAIL="admin@twiggy-tests.com", ADMIN_PASSWORD="test-admin-password-123")
 
 import asyncio  # noqa: E402
 import json  # noqa: E402

@@ -17,6 +17,7 @@ class DishOut(BaseModel):
     prep_minutes: int
     rating: float
     is_available: bool
+    image_url: str | None = None
     eta_minutes: int | None
     safe_for_you: bool
     unsafe_reasons: list[str]
