@@ -66,8 +66,8 @@ with sync_playwright() as p:
         pg.get_by_role("button", name="Cancel order").click(); pg.wait_for_selector("text=/cancel/i", timeout=10000)
     def orders(): pg.goto(BASE + "/orders"); pg.locator("a[href^='/orders/']").first.wait_for()
     def profile():
-        pg.goto(BASE + "/profile"); pg.get_by_role("button", name="Save preferences").click(); time.sleep(1)
-        pg.get_by_role("button", name="Create MCP token").wait_for()
+        pg.goto(BASE + "/profile"); pg.get_by_label("Full name", exact=True).fill("E2E Tester Two"); pg.get_by_role("button", name="Save preferences").click(); pg.get_by_text("Preferences saved").first.wait_for()
+        body = pg.inner_text("body"); assert "MCP" not in body and "token" not in body.lower(), "customers must not see MCP token UI"
     def empty_cart():
         pg.goto(BASE + "/cart"); pg.get_by_text("Your cart is empty").wait_for()
     def notfound(): pg.goto(BASE + "/nope"); pg.get_by_text("Page not found").wait_for()
@@ -81,7 +81,7 @@ with sync_playwright() as p:
 
     for n, f in [("landing", landing), ("signup", signup), ("chat query", chat), ("restaurants list+search", restaurants),
                  ("menu add-to-cart", menu_add), ("local food images load", images), ("cart +/-", cart), ("preview + place order", preview_place),
-                 ("tracking + cancel", tracking_cancel), ("orders list", orders), ("profile save + token", profile),
+                 ("tracking + cancel", tracking_cancel), ("orders list", orders), ("profile save, no MCP UI", profile),
                  ("empty-cart page", empty_cart), ("404 page", notfound), ("logout", logout), ("login", login), ("auth guard", guard)]:
         step(n, f)
     b.close()

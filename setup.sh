@@ -18,6 +18,15 @@ $VPY -m pip install --quiet -r backend/requirements-dev.txt
 say "Settings file (.env)"
 [ -f .env ] && echo ".env already exists, keeping it" || { cp .env.example .env; echo "created .env"; }
 
+if grep -q '^ADMIN_PASSWORD=$' .env; then  # generate a random admin password; it is never printed
+  PW=$($PY -c 'import secrets; print(secrets.token_urlsafe(18))')
+  $PY - "$PW" <<'PYEOF'
+import sys, pathlib
+p = pathlib.Path(".env"); p.write_text(p.read_text().replace("ADMIN_PASSWORD=\n", "ADMIN_PASSWORD=" + sys.argv[1] + "\n", 1))
+PYEOF
+  echo "A random admin password was written to .env (ADMIN_PASSWORD). Admin login: ADMIN_EMAIL from .env at /admin/login"
+fi
+
 say "Frontend packages"
 (cd frontend && npm install --no-audit --no-fund)
 

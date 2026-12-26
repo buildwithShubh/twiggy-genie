@@ -5,7 +5,9 @@ import Layout from './components/Layout'
 import { Loading } from './components/ui'
 import { ToastProvider } from './components/Toast'
 import { AuthProvider, useAuth } from './context/AuthContext'
+import { AdminProvider } from './context/AdminContext'
 import { CityProvider } from './context/CityContext'
+import AdminLayout from './components/admin/AdminLayout'
 import '@fontsource/inter/400.css'
 import '@fontsource/inter/500.css'
 import '@fontsource/inter/600.css'
@@ -24,6 +26,15 @@ import Preview from './pages/Preview'
 import Profile from './pages/Profile'
 import Restaurants from './pages/Restaurants'
 import Tracking from './pages/Tracking'
+import AdminLogin from './pages/admin/AdminLogin'
+import AdminAnalytics from './pages/admin/Analytics'
+import AdminCustomers from './pages/admin/Customers'
+import AdminDashboard from './pages/admin/Dashboard'
+import AdminDishes from './pages/admin/Dishes'
+import AdminMcp from './pages/admin/Mcp'
+import AdminOrders from './pages/admin/Orders'
+import AdminRestaurants from './pages/admin/Restaurants'
+import AdminSettings from './pages/admin/Settings'
 
 function Private({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
@@ -37,8 +48,20 @@ const pages = { chat: <Chat />, restaurants: <Restaurants />, 'restaurants/:id':
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <AuthProvider><CityProvider><ToastProvider>
+      <AuthProvider><AdminProvider><CityProvider><ToastProvider>
         <Routes>
+          <Route path="admin/login" element={<AdminLogin />} />
+          <Route path="admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="orders" element={<AdminOrders />} />
+            <Route path="restaurants" element={<AdminRestaurants />} />
+            <Route path="dishes" element={<AdminDishes />} />
+            <Route path="customers" element={<AdminCustomers />} />
+            <Route path="mcp" element={<AdminMcp />} />
+            <Route path="analytics" element={<AdminAnalytics />} />
+            <Route path="settings" element={<AdminSettings />} />
+            <Route path="*" element={<div className="card">Page not found. <Link className="underline" to="/admin">Back to dashboard</Link></div>} />
+          </Route>
           <Route element={<Layout />}>
             <Route index element={<Landing />} />
             <Route path="login" element={<Auth mode="login" />} />
@@ -50,7 +73,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="*" element={<div className="card">Page not found. <Link className="underline" to="/">Go home</Link></div>} />
           </Route>
         </Routes>
-      </ToastProvider></CityProvider></AuthProvider>
+      </ToastProvider></CityProvider></AdminProvider></AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 )

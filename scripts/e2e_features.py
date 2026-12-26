@@ -143,34 +143,11 @@ with sync_playwright() as p:
         p2.get_by_label("Message Genie").fill("a light lunch"); p2.get_by_role("button", name="Send").click(); p2.get_by_text("MCP tool call", exact=False).first.wait_for(timeout=30000)
         ctx2.close()
 
-    def token_ui():
-        pg.goto(BASE + "/profile"); pg.get_by_text("Connect your own AI assistant (MCP)").wait_for()
-        pg.get_by_text("works for the MCP address only", exact=False).first.wait_for()
-        pg.get_by_label("Name", exact=True).fill("Playwright client"); pg.get_by_role("button", name="Create MCP token").click()
-        field = pg.get_by_label("New MCP token"); field.wait_for(); token = field.input_value()
-        assert token.count(".") == 2, "no JWT shown"
-        pg.get_by_role("button", name="Copy token", exact=True).click(); pg.get_by_text("Token copied").wait_for()
-        assert pg.evaluate("navigator.clipboard.readText()") == token, "clipboard does not hold the token"
-        pg.get_by_text("Claude Desktop configuration").click(); pg.get_by_text("mcp-remote", exact=False).first.wait_for()
-        pg.get_by_role("button", name="Copy address").click(); pg.get_by_text("Address copied").wait_for()
-        open("/tmp/last_mcp_token", "w").write(token)
-        pg.get_by_role("button", name="I have saved it, hide token").click()
-        assert pg.get_by_label("New MCP token").count() == 0 and token not in pg.content(), "token still in the page after hiding"
-        pg.get_by_text("Playwright client").first.wait_for()
-    def token_copy_failure():
-        pg.goto(BASE + "/profile"); pg.get_by_role("button", name="Create MCP token").click(); pg.get_by_label("New MCP token").wait_for()
-        pg.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject(new Error('blocked'))},configurable:true}); document.execCommand=()=>false")
-        pg.get_by_role("button", name="Copy token", exact=True).click(); pg.get_by_text("Copy was blocked").first.wait_for()
-    def token_revoke():
-        pg.goto(BASE + "/profile"); pg.get_by_text("Playwright client").first.wait_for()
-        pg.once("dialog", lambda d: d.accept()); pg.get_by_role("button", name="Revoke").first.click()
-        pg.get_by_text("revoked", exact=False).first.wait_for()
-    def no_token_in_console():
-        tok = open("/tmp/last_mcp_token").read()
-        leaked = [c for c in console if tok[:30] in c]
-        assert not leaked, "token printed to console"
+    def no_page_errors():
         bad = [c for c in console if "pageerror" in c]
         assert not bad, bad[:2]
+        pg.goto(BASE + "/profile"); pg.get_by_role("button", name="Save preferences").wait_for()
+        assert "MCP" not in pg.inner_text("body"), "customer profile must not mention MCP tokens (admin e2e covers token management)"
 
     for n, f in [("home page sections + images", home), ("home page mobile (no overflow)", home_mobile), ("footer links work", footer_links),
                  ("cities come from /api/cities", cities_dynamic), ("guest city change updates home", guest_city_changes_home),
@@ -179,8 +156,7 @@ with sync_playwright() as p:
                  ("voice: listen, interim, auto-send, speak once", voice_flow), ("voice: language switch", voice_language),
                  ("voice: mute, no speech while muted, typing interrupts", voice_stop_and_mute), ("voice: permission/no-speech errors", voice_errors),
                  ("voice: spoken yes cannot place an order", voice_confirm_not_auto_sent), ("voice: unsupported browser fallback", voice_unsupported),
-                 ("MCP token: create, copy, config, hide", token_ui), ("MCP token: copy failure feedback", token_copy_failure),
-                 ("MCP token: revoke", token_revoke), ("no token in console", no_token_in_console)]:
+                 ("no page errors, no MCP UI for customers", no_page_errors)]:
         step(n, f)
     b.close()
 

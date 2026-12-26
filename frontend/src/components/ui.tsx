@@ -28,10 +28,10 @@ export const dishKey = (name: string) => {
 export const dishImageUrl = (name: string) => { const f = DISH_IMAGES[dishKey(name)]; return f ? `/dishes/${f}` : null }
 
 /** Supplied local food image (public/dishes, mapped by scripts/build_dish_image_map.py); built-in artwork when unmapped or if the file fails to load. */
-export function DishArt({ name, className = 'size-20' }: { name: string; className?: string }) {
-  const url = dishImageUrl(name)
+export function DishArt({ name, className = 'size-20', src }: { name: string; className?: string; src?: string | null }) {
+  const url = src || dishImageUrl(name)
   const [failed, setFailed] = useState(false)
-  useEffect(() => setFailed(false), [name])
+  useEffect(() => setFailed(false), [name, src])
   if (!url || failed) return <DishDrawing name={name} className={className} />
   return <img src={url} alt={name} title={`${name} (AI-generated illustration)`} loading="lazy" onError={() => setFailed(true)}
     className={`shrink-0 rounded-xl bg-navy-100 object-cover ${className}`} />

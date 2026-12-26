@@ -41,7 +41,7 @@ Backend API docs: http://localhost:8000/docs
 * Backend chalte hue **Run Task → "Run evaluations"**. Report `evaluations/results/final_report.md` mein banti hai.
 
 ## 7. Dusre AI assistant se jodna (MCP)
-1. Website mein **Profile → Copy MCP token**.
+1. Admin login (`/admin/login`, email/password `.env` mein `ADMIN_EMAIL` / `ADMIN_PASSWORD`) → **MCP Management → Generate token** (customer account chuno). Customers token khud nahi bana sakte.
 2. MCP Inspector: `npx @modelcontextprotocol/inspector` → Transport **Streamable HTTP**, URL `http://localhost:8000/mcp`, header `Authorization: Bearer <token>`.
 3. Claude Desktop / Cursor config README.md mein hai.
 

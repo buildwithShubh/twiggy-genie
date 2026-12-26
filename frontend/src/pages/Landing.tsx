@@ -48,7 +48,7 @@ function DishCard({ d, badge }: { d: ShowcaseDish; badge?: string }) {
   return (
     <Link to={user ? `/restaurants/${d.restaurant_id}` : '/signup'} className="card card-hover group flex flex-col gap-2 overflow-hidden p-0">
       <div className="relative overflow-hidden">
-        <DishArt name={d.name} className="aspect-[4/3] w-full rounded-none transition duration-500 group-hover:scale-105" />
+        <DishArt name={d.name} src={d.image_url} className="aspect-[4/3] w-full rounded-none transition duration-500 group-hover:scale-105" />
         {badge && <span className="absolute left-2 top-2 rounded-full bg-saffron px-2.5 py-0.5 text-xs font-semibold text-navy-900">{badge}</span>}
       </div>
       <div className="space-y-1 p-3 pt-1">

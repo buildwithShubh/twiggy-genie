@@ -25,7 +25,7 @@ export default function Menu() {
       <div className="grid gap-3 md:grid-cols-2">
         {dishes.map(d => (
           <article key={d.dish_id} className="card card-hover flex gap-3">
-            <DishArt name={d.name} />
+            <DishArt name={d.name} src={d.image_url} />
             <div className="min-w-0 flex-1">
               <h2 className="flex items-center gap-2 font-semibold"><VegMark type={d.veg_type} />{d.name}</h2>
               <p className="text-sm">{rupees(d.price)} · ★ {d.rating}{d.eta_minutes && ` · ~${d.eta_minutes} min`}</p>

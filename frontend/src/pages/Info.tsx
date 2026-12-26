@@ -30,7 +30,7 @@ const FAQ: [string, string][] = [
   ['How are my allergies handled?', 'Set them in your profile. Dishes that contain them, or whose allergen information is missing, are blocked on the server, whoever asks.'],
   ['What is the budget limit?', 'Set a default budget in your profile or mention one in chat. Going over it, or ordering more than ₹2,000, needs your explicit approval at the preview step.'],
   ['How do I change my city?', 'Use the city menu in the top bar. Restaurant lists and delivery estimates update, and the choice is saved to your profile.'],
-  ['How do I connect Claude or another assistant?', 'Open Profile, create an MCP token, and add the MCP address with that token as the bearer token. Tokens expire and can be revoked at any time.'],
+  ['How do I connect Claude or another assistant?', 'External assistants connect through the MCP address using an access token issued by a Twiggy Genie administrator for your account. Ask the administrator for one; it expires and can be revoked at any time, and it never bypasses your allergy, budget or confirmation rules.'],
   ['Where is my order?', 'Open Orders to see live status. You can cancel while the order is still being prepared.'],
 ]
 

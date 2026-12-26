@@ -25,7 +25,7 @@ function Footer() {
   const a = 'hover:text-white focus-visible:text-white'
   return (
     <footer className="mt-12 border-t-2 border-saffron bg-navy-900 text-white">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-[1760px] gap-8 px-4 py-10 sm:px-6 lg:px-10 2xl:px-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-3">
           <Logo light />
           <p className="text-sm text-navy-200">Order food by talking to an assistant. Your allergies and budget are enforced by the server, every time.</p>
@@ -39,10 +39,10 @@ function Footer() {
           <ul className={col}>
             <li><Link className={a} to={user ? '/restaurants' : '/signup'}>Restaurants</Link></li>
             <li><Link className={a} to={user ? '/chat' : '/signup'}>Ask Genie</Link></li>
-            <li><Link className={a} to={user ? '/profile' : '/login'}>{user ? 'Profile and MCP' : 'Log in'}</Link></li>
+            <li><Link className={a} to={user ? '/profile' : '/login'}>{user ? 'Profile' : 'Log in'}</Link></li>
           </ul></nav>
         <div><h2 className="mb-3 text-base font-semibold text-saffron">Need a hand?</h2>
-          <p className="text-sm text-navy-200">Ask Genie, or read the <Link className="underline hover:text-white" to="/help">help page</Link> for allergies, budgets and connecting your own assistant.</p></div>
+          <p className="text-sm text-navy-200">Ask Genie, or read the <Link className="underline hover:text-white" to="/help">help page</Link> for allergies, budgets and ordering by chat.</p></div>
       </div>
       <p className="border-t border-navy-600 py-4 text-center text-xs text-navy-400">© {new Date().getFullYear()} Twiggy Genie. A demonstration project; no real orders are delivered.</p>
     </footer>
@@ -57,7 +57,7 @@ export default function Layout() {
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
       <header className="sticky top-0 z-20 border-b-2 border-saffron bg-navy-900">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+        <div className="mx-auto flex max-w-[1760px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:px-10 2xl:px-14 sm:px-6 lg:px-10 2xl:px-14">
           <Logo light />
           {user && (
             <nav aria-label="Main" className="order-last flex w-full gap-1 overflow-x-auto md:order-none md:w-auto md:flex-1">
@@ -77,7 +77,7 @@ export default function Layout() {
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6"><Outlet /></main>
+      <main id="main" className="mx-auto w-full max-w-[1760px] flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8 2xl:px-14"><Outlet /></main>
       <Footer />
     </div>
   )

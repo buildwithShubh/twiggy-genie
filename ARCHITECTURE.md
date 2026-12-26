@@ -20,3 +20,8 @@ React (Vite) ──REST/SSE──▶ FastAPI app ──▶ services (cart, order
 * **Cities and showcase.** `api/public.py` serves unauthenticated, read-only `/api/cities` and `/api/showcase` straight from PostgreSQL (open restaurants, available dishes, sanitised names). Restaurant search treats any city present in the database as served.
 * **MCP tokens.** `auth/security.py` issues JWTs with `typ` = `session` (login; REST and MCP) or `mcp` (MCP only). An `mcp` token is valid only while its `mcp_tokens` row exists for the same user, is not revoked and has not expired, and `last_used_at` is updated at most once a minute. Both the MCP verifier and each tool re-authenticate with `allow_mcp=True`; REST dependencies never do.
 * **Voice.** One browser-side hook (`useVoice`) owns recognition and synthesis so they cannot fight each other; the confirmation rule stays server-side (`place_order` needs a valid preview).
+
+
+## Roles and admin (added)
+
+`users.role` (customer|admin). `auth/security.authenticate` is the single identity gate: token kinds `session` (customer REST + MCP), `mcp` (MCP only, row in `mcp_tokens` is authoritative for expiry/revocation, SHA-256 `token_hash` verified in constant time), `admin` (admin API only). Roles and `is_active` come from the database on every call. `auth/deps.admin_user` guards `api/admin.py` (401 invalid, 403 non-admin credentials). `services/admin.py` holds all admin queries (bucketing in the configured time zone, zero-filled series). `services/bootstrap.ensure_admin` seeds the first admin from env at startup. Admin-set order statuses set `manual_status` so `orders.sync_status` leaves them alone.

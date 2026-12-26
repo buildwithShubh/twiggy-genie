@@ -13,6 +13,7 @@ if not exist .venv python -m venv .venv || exit /b 1
 echo.
 echo ==^> Settings file
 if not exist .env (copy .env.example .env >nul & echo created .env) else echo .env already exists, keeping it
+.venv\Scripts\python -c "import secrets,pathlib;p=pathlib.Path('.env');t=p.read_text();(('ADMIN_PASSWORD=\n' in t) and (p.write_text(t.replace('ADMIN_PASSWORD=\n','ADMIN_PASSWORD='+secrets.token_urlsafe(18)+'\n',1)) or print('A random admin password was written to .env (ADMIN_PASSWORD). Admin login: /admin/login')))"
 
 echo.
 echo ==^> Frontend packages
