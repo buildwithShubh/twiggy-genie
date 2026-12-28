@@ -377,7 +377,13 @@ Production deployment requires configuring environment variables, CORS origins, 
 - Evaluation results reflect the rule-based planner.
 
 ---
+ ## 🌐 Live Demo
 
+🚀 **Try Twiggy Genie:** [Live Website](https://twiggy-genie-smoky-eight.vercel.app/)
+
+🔗 **Backend API:** [API Server](https://twiggy-genie-api-00t2.onrender.com)
+
+📚 **API Documentation:** [Swagger UI](https://twiggy-genie-api-00t2.onrender.com/docs)
 ## 👨‍💻 Author
 
 **Shubham Gupta**
